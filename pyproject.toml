@@ -1,0 +1,48 @@
+[project]
+name = "gee-building-identifier"
+version = "0.1.0"
+description = "Google Earth Engine (GEE) Python toolkit for identifying buildings and built-up cover using Open Buildings, Sentinel-2, SAR, and Random Forest."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "earthengine-api>=1.4.0",
+    "geemap>=0.35.0",
+    "geopandas>=1.0.0",
+    "httpx>=0.27.0",
+    "ipykernel>=6.29.0",
+    "jupyterlab>=4.2.0",
+    "matplotlib>=3.9.0",
+    "pillow>=10.0.0",
+    "pyproj>=3.6.0",
+    "python-dotenv>=1.0.1",
+    "rich>=13.9.0",
+    "shapely>=2.0.0",
+    "typer>=0.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+gee-buildings = "gee_building_identifier.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gee_building_identifier"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

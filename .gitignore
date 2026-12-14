@@ -1,0 +1,38 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*.json.bak
+*credentials*.json
+
+# Jupyter & caches
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Generated geospatial outputs
+outputs/
+*.tif
+*.tiff
+*.geojson
+*.gpkg
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+*.html
+!docs/*.html
+
+# OS
+.DS_Store
+Thumbs.db
