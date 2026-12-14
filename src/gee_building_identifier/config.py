@@ -57,7 +57,7 @@ class AOIPreset:
 AOI_PRESETS: dict[str, AOIPreset] = {
     "bandung_center": AOIPreset(
         name="bandung_center",
-        description="Pusat Kota Bandung (Gedung Sate - Braga - Alun-Alun, ~2.2 x 2.2 km)",
+        description="Central Bandung (Gedung Sate - Braga - Alun-Alun, ~2.2 x 2.2 km)",
         west=107.6000,
         south=-6.9250,
         east=107.6200,
@@ -66,7 +66,7 @@ AOI_PRESETS: dict[str, AOIPreset] = {
     ),
     "bandung_dago_itb": AOIPreset(
         name="bandung_dago_itb",
-        description="Koridor Dago - Kampus ITB Bandung (~1.8 x 1.8 km)",
+        description="Dago Corridor - ITB Campus, Bandung (~1.8 x 1.8 km)",
         west=107.6030,
         south=-6.9000,
         east=107.6200,
@@ -75,7 +75,7 @@ AOI_PRESETS: dict[str, AOIPreset] = {
     ),
     "jakarta_monas": AOIPreset(
         name="jakarta_monas",
-        description="Kawasan Monas & Thamrin, Jakarta Pusat (~2.0 x 2.0 km)",
+        description="Monas & Thamrin District, Central Jakarta (~2.0 x 2.0 km)",
         west=106.8180,
         south=-6.1850,
         east=106.8360,
@@ -172,9 +172,9 @@ def classify_building_size_tier(area_m2: float) -> str:
     """Classify a building footprint area (m^2) into a standardized urban morphology tier.
 
     Thresholds mirror the server-side GEE classification in ``detector.py``:
-    - ``small``: < 50 m^2 (kios, rumah sangat kecil, bangunan tambahan)
-    - ``medium``: 50 to < 200 m^2 (rumah tinggal tapak umum)
-    - ``large``: >= 200 m^2 (ruko besar, gedung komersial, fasilitas publik/industri)
+    - ``small``: < 50 m^2 (kiosks, compact homes, outbuildings)
+    - ``medium``: 50 to < 200 m^2 (standard residential houses)
+    - ``large``: >= 200 m^2 (commercial buildings, warehouses, public facilities)
     """
     if area_m2 < 0:
         raise ValueError(f"Building area cannot be negative: {area_m2}")

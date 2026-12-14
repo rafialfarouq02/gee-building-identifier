@@ -58,23 +58,23 @@ def init_earth_engine(project_id: str | None = None) -> str | None:
         hints: list[str] = []
         if not has_creds:
             hints.append(
-                "1. Credentials GEE belum ditemukan. Jalankan: `uv run earthengine authenticate`"
+                "1. Local GEE credentials not found. Run: `uv run earthengine authenticate`"
             )
         else:
-            hints.append("1. File credentials GEE lokal sudah terdeteksi.")
+            hints.append("1. Local GEE credentials file found.")
 
         if not resolved_project:
             hints.append(
-                "2. `EE_PROJECT_ID` belum diatur. Salin `.env.example` menjadi `.env` "
-                "lalu isi `EE_PROJECT_ID=<gcp-project-id-anda>` (atau set via `--project`)."
+                "2. `EE_PROJECT_ID` is not set. Copy `.env.example` to `.env` "
+                "and set `EE_PROJECT_ID=<your-gcp-project-id>` (or pass `--project`)."
             )
         else:
             hints.append(
-                f"2. Pastikan project `{resolved_project}` sudah mengaktifkan Earth Engine API "
-                "di Google Cloud Console."
+                f"2. Verify that the Earth Engine API is enabled for project `{resolved_project}` "
+                "in Google Cloud Console."
             )
 
         detail = "\n".join(hints)
         raise RuntimeError(
-            f"Gagal inisialisasi Google Earth Engine ({exc}).\n{detail}"
+            f"Failed to initialize Google Earth Engine ({exc}).\n{detail}"
         ) from exc

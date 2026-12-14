@@ -85,7 +85,7 @@ uv run python scripts/run_universal_aoi.py \
 Inside `--out-dir` (e.g. `outputs/my_city_study/`), you will receive:
 1. **`stats_summary.csv`**: Area (`km²`), auto-detected local `utm_crs`, Method 1 polygon count, KDB (%), mean height (m), optional difference vs. government count (`m1_vs_gov_diff`, `m1_vs_gov_diff_pct`), and vectorized built-up block counts & coverage (%) for Methods 2, 3, and 4.
 2. **`accuracy_metrics.csv`**: Quantitative accuracy (`overall_accuracy`, `kappa`, `precision`, `recall`, `f1_score`) comparing Methods 2, 3, and 4 against `Open Buildings V3`, plus Method 3's internal 70/30 holdout validation.
-3. **`maps/`**: Publication-grade cartographic images (`.jpg` / `.png` / `.svg`) for each method (`01_overview.<fmt>` when multi-region + `02_zoom_<region>.<fmt>`, etc.) with Esri satellite imagery, North Arrow, metric scale bar, legend, and summary card.
+3. **`maps/`**: Static cartographic map images (`.jpg` / `.png` / `.svg`) for each method (`01_overview.<fmt>` when multi-region + `02_zoom_<region>.<fmt>`, etc.) with Esri satellite imagery, North Arrow, metric scale bar, legend, and summary card.
 4. **`vectors/`** *(when `--export-vectors` is enabled)*: Local GeoPackage (`.gpkg`) vector files ready for QGIS or PostGIS ingestion (`ogr2ogr`).
 
 ---

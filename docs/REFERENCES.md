@@ -1,55 +1,55 @@
-# Referensi Dataset, Repositori Open Source, & Metodologi
+# Datasets, Open-Source Repositories, & Methodology References
 
-Dokumen ini merangkum referensi tepercaya dari ekosistem **Google Earth Engine**, **GitHub open-source**, serta literatur penginderaan jauh yang menjadi landasan pengembangan `gee-building-identifier`.
+This document lists the Google Earth Engine datasets, open-source repositories, and spectral index formulas used in `gee-building-identifier`.
 
 ---
 
-## 1. Katalog Dataset Google Earth Engine (Terverifikasi)
+## 1. Google Earth Engine Dataset Catalog
 
-| Dataset | GEE Asset ID | Resolusi | Kegunaan Utama |
+| Dataset | GEE Asset ID | Resolution | Purpose |
 | :--- | :--- | :---: | :--- |
-| **Google Open Buildings V3** | `GOOGLE/Research/open-buildings/v3/polygons` | ~0.5 m (vektor) | Ekstraksi poligon tapak bangunan (*footprint*), skor `confidence`, `area_in_meters`, dan `full_plus_code`. Cakupan penuh di Indonesia. |
-| **Google Open Buildings 2.5D Temporal V1** | `GOOGLE/Research/open-buildings-temporal/v1` | 0.5 m (raster tahunan 2016–2023) | Estimasi tinggi bangunan (`building_height` dalam meter), `building_presence`, dan `building_fractional_count` berbasis deret waktu Sentinel-2. |
-| **Sentinel-2 SR Harmonized** | `COPERNICUS/S2_SR_HARMONIZED` | 10 m / 20 m | Citra optik multispektral permukaan (`B2, B3, B4, B8, B11, B12`) untuk indeks spektral bangunan & klasifikasi ML. |
-| **Cloud Score+** | `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED` | 10 m | Masking awan dan bayangan awan modern berbasis kualitas piksel (`cs_cdf`) yang lebih akurat di wilayah tropis Indonesia daripada `QA60`. |
-| **Sentinel-1 SAR GRD** | `COPERNICUS/S1_GRD` | 10 m | Backscatter radar (`VV`, `VH`) yang tembus awan dan sensitif terhadap *double-bounce scattering* bangunan tinggi/padat. |
-| **Google Dynamic World V1** | `GOOGLE/DYNAMICWORLD/V1` | 10 m | Probabilitas *near-real-time* tutupan lahan 9 kelas (termasuk kelas `built`) per lintasan Sentinel-2. |
-| **JRC GHSL P2023A** | `JRC/GHSL/P2023A/GHS_BUILT_S` | 10 m | Data historis dan proyeksi luas permukaan terbangun multi-epoch (1975–2030). |
-| **ESA WorldCover 2021** | `ESA/WorldCover/v200/2021` | 10 m | Peta tutupan lahan global resolusi 10 m (Kelas `50` = *Built-up*) untuk auto-sampling kelas non-bangunan. |
-| **Microsoft Global ML Building Footprints** | `projects/sat-io/open-datasets/MSBuildings/...` | Vektor | Komparasi & konflasi poligon bangunan dari Microsoft (tersedia melalui *Awesome GEE Community Catalog*). |
+| **Google Open Buildings V3** | `GOOGLE/Research/open-buildings/v3/polygons` | ~0.5 m (vector) | Building footprint polygons with `confidence`, `area_in_meters`, and `full_plus_code`. Full coverage across Indonesia and the Global South. |
+| **Google Open Buildings 2.5D Temporal V1** | `GOOGLE/Research/open-buildings-temporal/v1` | 0.5 m (annual 2016–2023) | Sentinel-2 derived `building_height` (m), `building_presence`, and `building_fractional_count`. |
+| **Sentinel-2 SR Harmonized** | `COPERNICUS/S2_SR_HARMONIZED` | 10 m / 20 m | Surface reflectance bands (`B2, B3, B4, B8, B11, B12`) for spectral indices and supervised classification. |
+| **Cloud Score+** | `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED` | 10 m | Pixel-level cloud and cloud-shadow quality scores (`cs_cdf`), more reliable than `QA60` in humid tropical regions. |
+| **Sentinel-1 SAR GRD** | `COPERNICUS/S1_GRD` | 10 m | Cloud-penetrating C-band radar backscatter (`VV`, `VH`) sensitive to urban double-bounce scattering. |
+| **Google Dynamic World V1** | `GOOGLE/DYNAMICWORLD/V1` | 10 m | Near-real-time 9-class land cover probabilities (including `built`) per Sentinel-2 overpass. |
+| **JRC GHSL P2023A** | `JRC/GHSL/P2023A/GHS_BUILT_S` | 10 m | Multi-epoch built-up surface area grids (1975–2030). |
+| **ESA WorldCover 2021** | `ESA/WorldCover/v200/2021` | 10 m | Global 10 m land cover map (Class `50` = Built-up) used for automated non-building sampling. |
+| **Microsoft Global ML Building Footprints** | `projects/sat-io/open-datasets/MSBuildings/...` | Vector | Alternative ML building footprint source hosted via the Awesome GEE Community Catalog. |
 
 ---
 
-## 2. Repositori GitHub & Open-Source Pilihan
+## 2. Related Open-Source Repositories
 
-### A. Ekosistem Python GEE & Ekstraksi Bangunan
-1. **[gee-community/geemap](https://github.com/gee-community/geemap)** — Standar de-facto Python untuk eksplorasi interaktif GEE, konversi `ee_to_gdf`, dan visualisasi Jupyter/Folium.
-2. **[gee-community/awesome-gee-community-catalog](https://github.com/gee-community/awesome-gee-community-catalog)** — Katalog dataset komunitas GEE (termasuk Microsoft Building Footprints, Overture, dan batas administrasi).
-3. **[rhorom/ob_25d](https://github.com/rhorom/ob_25d)** — Skrip Python + GEE untuk mengolah Google Open Buildings 2.5D menjadi metrik morfologi kota (jumlah bangunan, volume, variasi tinggi, dan *temporal smoothing*).
-4. **[kunifujiwara/VoxCity](https://github.com/kunifujiwara/VoxCity)** — Framework Python yang menarik data Open Buildings 2.5D dari GEE dan mengubahnya menjadi model kota voxel 3D untuk simulasi iklim mikro & bayangan.
-5. **[saiga143/google-2.5d-bulk-download](https://github.com/saiga143/google-2.5d-bulk-download)** — Utilitas Python untuk mengunduh tile COG Open Buildings 2.5D secara massal tanpa terkena batas kuota export GEE.
-6. **[Athithiyanmr/sentinel2_builtup_pipeline](https://github.com/Athithiyanmr/sentinel2_builtup_pipeline)** — Pipeline Python + GEE untuk deteksi area terbangun berbasis Sentinel-2, indeks spektral (`NDVI`, `NDBI`, `BSI`), dan Random Forest.
-7. **[opengeos/segment-geospatial](https://github.com/opengeos/segment-geospatial) (`samgeo`)** — Ekstraksi tapak bangunan menggunakan *Segment Anything Model (SAM)* pada citra resolusi sangat tinggi (UAV/drone atau Maxar).
+### A. Python GEE & Building Extraction
+1. **[gee-community/geemap](https://github.com/gee-community/geemap)** — Python library for Earth Engine inspection, `ee_to_gdf` conversion, and Jupyter integration.
+2. **[gee-community/awesome-gee-community-catalog](https://github.com/gee-community/awesome-gee-community-catalog)** — Community-maintained GEE dataset catalog (including Microsoft Building Footprints and administrative boundaries).
+3. **[rhorom/ob_25d](https://github.com/rhorom/ob_25d)** — Python + GEE scripts to compute 100 m urban morphology metrics from Open Buildings 2.5D.
+4. **[kunifujiwara/VoxCity](https://github.com/kunifujiwara/VoxCity)** — Builds 3D voxel city models from Open Buildings 2.5D via GEE for microclimate and solar simulations.
+5. **[saiga143/google-2.5d-bulk-download](https://github.com/saiga143/google-2.5d-bulk-download)** — Utility to bulk-download Open Buildings 2.5D Cloud-Optimized GeoTIFFs directly.
+6. **[Athithiyanmr/sentinel2_builtup_pipeline](https://github.com/Athithiyanmr/sentinel2_builtup_pipeline)** — Sentinel-2 built-up mapping pipeline using spectral indices and Random Forest.
+7. **[opengeos/segment-geospatial](https://github.com/opengeos/segment-geospatial) (`samgeo`)** — Footprint segmentation on very-high-resolution aerial or UAV imagery using SAM.
 
-### B. Ekosistem Lanjutan: PostGIS, DuckDB, & WebGIS 3D
-1. **[OvertureMaps/overturemaps-py](https://github.com/OvertureMaps/overturemaps-py)** — Akses GeoParquet bangunan global Overture Maps (menggabungkan Google Open Buildings + Microsoft + OpenStreetMap + atribut tinggi).
-2. **[maplibre/martin](https://github.com/maplibre/martin)** — Server *Vector Tiles* (`MVT`) berbasis Rust yang membaca langsung tabel spasial **PostGIS** dengan performa sangat tinggi.
-3. **[protomaps/PMTiles](https://github.com/protomaps/PMTiles)** — Format tile vektor arsip tunggal (*serverless*), cocok dipublikasikan di GitHub Pages / Cloudflare R2 / S3 tanpa server database aktif.
-4. **[maplibre/maplibre-gl-js](https://github.com/maplibre/maplibre-gl-js)** — Library WebGIS modern untuk merender ratusan ribu poligon bangunan secara mulus termasuk mode ekstrusi 3D (`fill-extrusion`) menggunakan atribut tinggi bangunan.
+### B. Downstream PostGIS, DuckDB, & WebGIS Tooling
+1. **[OvertureMaps/overturemaps-py](https://github.com/OvertureMaps/overturemaps-py)** — Cloud-native GeoParquet access to Overture Buildings (merging Open Buildings, Microsoft, and OSM).
+2. **[maplibre/martin](https://github.com/maplibre/martin)** — Rust Mapbox Vector Tile (`MVT`) server backed by PostGIS.
+3. **[protomaps/PMTiles](https://github.com/protomaps/PMTiles)** — Single-file serverless vector tile archive format.
+4. **[maplibre/maplibre-gl-js](https://github.com/maplibre/maplibre-gl-js)** — WebGL vector map renderer with 3D `fill-extrusion` support for building heights.
 
 ---
 
-## 3. Rumus Indeks Spektral & Panduan CRS
+## 3. Spectral Indices & Coordinate Reference Systems
 
-### Indeks Spektral Sentinel-2 yang Digunakan (`src/gee_building_identifier/indices.py`)
-- **NDVI** (Vegetasi): $(B8 - B4) / (B8 + B4)$
-- **MNDWI** (Air): $(B3 - B11) / (B3 + B11)$
-- **NDBI** (Lahan Terbangun): $(B11 - B8) / (B11 + B8)$
-- **SAVI** (Soil-Adjusted Vegetation, $L = 0.5$): $1.5 \times (B8 - B4) / (B8 + B4 + 0.5)$
-- **IBI** (*Index-based Built-up Index*, Xu 2008 — memisahkan bangunan dari tanah terbuka):
+### Sentinel-2 Indices (`src/gee_building_identifier/indices.py`)
+- **NDVI**: $(B8 - B4) / (B8 + B4)$
+- **MNDWI**: $(B3 - B11) / (B3 + B11)$
+- **NDBI**: $(B11 - B8) / (B11 + B8)$
+- **SAVI** ($L = 0.5$): $1.5 \times (B8 - B4) / (B8 + B4 + 0.5)$
+- **IBI** (*Index-based Built-up Index*, Xu 2008):
   $$\text{IBI} = \frac{\text{NDBI} - (\text{SAVI} + \text{MNDWI}) / 2}{\text{NDBI} + (\text{SAVI} + \text{MNDWI}) / 2}$$
 - **BSI** (*Bare Soil Index*): $((B11 + B4) - (B8 + B2)) / ((B11 + B4) + (B8 + B2))$
 
-### Panduan Sistem Koordinat (CRS)
-- **I/O, GeoJSON, & WebGIS Tiles**: `EPSG:4326` (WGS 84) atau `EPSG:3857` (Web Mercator).
-- **Perhitungan Luas & Jarak Akurat (Bandung & Jawa Barat)**: Gunakan proyeksi metrik lokal **UTM Zone 48S (`EPSG:32748`)** saat memproses lokal di GeoPandas/PostGIS, atau gunakan `ee.Image.pixelArea()` / `geometry.area()` di server GEE.
+### CRS Guidelines
+- **I/O, GeoJSON, & Web Tiles**: `EPSG:4326` (WGS 84) or `EPSG:3857` (Web Mercator).
+- **Metric Area & Distance Calculations**: Local UTM zone auto-selected via `utm_epsg_from_lon_lat()` (e.g. `EPSG:32748` for West Java, `EPSG:32749` for East Java) or server-side `ee.Image.pixelArea()` / `geometry.area()`.

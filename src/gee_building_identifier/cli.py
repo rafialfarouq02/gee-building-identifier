@@ -29,7 +29,7 @@ from .export import (
 
 app = typer.Typer(
     name="gee-buildings",
-    help="Google Earth Engine Python toolkit untuk identifikasi bangunan & tutupan terbangun.",
+    help="Google Earth Engine Python toolkit for building and built-up cover identification.",
     no_args_is_help=True,
 )
 console = Console()
@@ -40,21 +40,21 @@ def _parse_bbox(bbox_str: str | None) -> list[float] | None:
         return None
     parts = [float(p.strip()) for p in bbox_str.split(",")]
     if len(parts) != 4:
-        raise typer.BadParameter("Format --bbox harus 'west,south,east,north'")
+        raise typer.BadParameter("--bbox must be formatted as 'west,south,east,north'")
     return parts
 
 
 @app.command()
 def doctor(
     project: Annotated[
-        str | None, typer.Option("--project", help="GCP Project ID untuk GEE.")
+        str | None, typer.Option("--project", help="GCP Project ID for Earth Engine.")
     ] = None,
 ) -> None:
-    """Periksa kesiapan environment Python, paket geospasial, dan autentikasi GEE."""
+    """Verify Python environment, geospatial dependencies, and GEE authentication."""
     table = Table(title=f"GEE Building Identifier Diagnostics (v{__version__})")
-    table.add_column("Komponen", style="cyan")
+    table.add_column("Component", style="cyan")
     table.add_column("Status", style="green")
-    table.add_column("Catatan", style="white")
+    table.add_column("Notes", style="white")
 
     table.add_row("Python", sys.version.split()[0], sys.executable)
 
@@ -77,7 +77,7 @@ def doctor(
     table.add_row(
         "EE_PROJECT_ID",
         resolved_project or "[yellow]UNSET[/yellow]",
-        "Set di file .env atau --project" if not resolved_project else "Siap digunakan",
+        "Set in .env or via --project" if not resolved_project else "Ready",
     )
 
     try:
@@ -94,12 +94,12 @@ def doctor(
 
 @app.command()
 def presets() -> None:
-    """Tampilkan daftar AOI preset siap pakai (Bandung & Jakarta)."""
-    table = Table(title="Daftar AOI Preset (WGS84 / EPSG:4326)")
-    table.add_column("Nama", style="cyan")
+    """List built-in AOI presets (Bandung & Jakarta)."""
+    table = Table(title="Available AOI Presets (WGS84 / EPSG:4326)")
+    table.add_column("Name", style="cyan")
     table.add_column("BBox (W, S, E, N)", style="magenta")
     table.add_column("UTM CRS", style="green")
-    table.add_column("Deskripsi", style="white")
+    table.add_column("Description", style="white")
 
     for p in AOI_PRESETS.values():
         bbox_fmt = f"{p.west:.4f}, {p.south:.4f}, {p.east:.4f}, {p.north:.4f}"
@@ -110,36 +110,36 @@ def presets() -> None:
 
 @app.command()
 def footprints(
-    preset: Annotated[str, typer.Option("--preset", help="Nama AOI preset.")] = "bandung_center",
+    preset: Annotated[str, typer.Option("--preset", help="AOI preset name.")] = "bandung_center",
     bbox: Annotated[
-        str | None, typer.Option("--bbox", help="BBox custom 'west,south,east,north'.")
+        str | None, typer.Option("--bbox", help="Custom BBox 'west,south,east,north'.")
     ] = None,
     vector: Annotated[
-        Path | None, typer.Option("--vector", "--geojson", help="Path file SHP/GeoJSON AOI.")
+        Path | None, typer.Option("--vector", "--geojson", help="Path to SHP/GeoJSON AOI file.")
     ] = None,
     min_confidence: Annotated[
-        float, typer.Option("--min-conf", help="Ambang confidence (0-1).")
+        float, typer.Option("--min-conf", help="Confidence threshold (0-1).")
     ] = 0.70,
     min_area: Annotated[
-        float, typer.Option("--min-area", help="Luas minimum bangunan (m^2).")
+        float, typer.Option("--min-area", help="Minimum building area (m^2).")
     ] = 10.0,
     no_height: Annotated[
-        bool, typer.Option("--no-height", help="Lewati pengayaan tinggi 2.5D.")
+        bool, typer.Option("--no-height", help="Skip 2.5D height attribution.")
     ] = False,
     local_out: Annotated[
-        Path | None, typer.Option("--local-out", help="Simpan ke GeoJSON/GPKG.")
+        Path | None, typer.Option("--local-out", help="Save footprints to GeoJSON/GPKG.")
     ] = None,
     map_out: Annotated[
-        Path | None, typer.Option("--map-out", help="Simpan peta gambar (.jpg/.png/.svg).")
+        Path | None, typer.Option("--map-out", help="Save static map image (.jpg/.png/.svg).")
     ] = None,
     export_drive: Annotated[
-        bool, typer.Option("--export-drive", help="Kirim export ke Google Drive.")
+        bool, typer.Option("--export-drive", help="Queue batch export to Google Drive.")
     ] = False,
     project: Annotated[
-        str | None, typer.Option("--project", help="GCP Project ID untuk GEE.")
+        str | None, typer.Option("--project", help="GCP Project ID for Earth Engine.")
     ] = None,
 ) -> None:
-    """Metode 1: Identifikasi bangunan dari Google Open Buildings V3 & 2.5D Temporal."""
+    """Method 1: Identify buildings using Google Open Buildings V3 & 2.5D Temporal."""
     init_earth_engine(project_id=project)
     aoi = build_aoi_geometry(preset=preset, bbox=_parse_bbox(bbox), vector_path=vector)
 
@@ -150,16 +150,16 @@ def footprints(
         enrich_height=not no_height,
     )
 
-    table = Table(title="Ringkasan Identifikasi Bangunan (Open Buildings V3 + 2.5D)")
-    table.add_column("Metrik", style="cyan")
-    table.add_column("Nilai", style="green")
+    table = Table(title="Building Identification Summary (Open Buildings V3 + 2.5D)")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Value", style="green")
     for k, v in res.stats.items():
         table.add_row(k, str(v))
     console.print(table)
 
     if local_out is not None:
         saved = download_footprints_local(res.footprints, local_out)
-        console.print(f"[green]Footprints disimpan ke:[/green] {saved}")
+        console.print(f"[green]Footprints saved to:[/green] {saved}")
 
     if map_out is not None:
         stats_txt = (
@@ -176,39 +176,39 @@ def footprints(
             stats_text=stats_txt,
         )
         saved_map = save_figure(fig, map_out)
-        console.print(f"[green]Peta gambar disimpan ke:[/green] {saved_map}")
+        console.print(f"[green]Map image saved to:[/green] {saved_map}")
 
     if export_drive:
         task = export_footprints_to_drive(res.footprints, description=f"open_buildings_{preset}")
-        console.print(f"[cyan]Export task dimulai di GEE:[/cyan] {task.id}")
+        console.print(f"[cyan]GEE export task started:[/cyan] {task.id}")
 
 
 @app.command()
 def spectral(
-    preset: Annotated[str, typer.Option("--preset", help="Nama AOI preset.")] = "bandung_center",
+    preset: Annotated[str, typer.Option("--preset", help="AOI preset name.")] = "bandung_center",
     bbox: Annotated[
-        str | None, typer.Option("--bbox", help="BBox custom 'west,south,east,north'.")
+        str | None, typer.Option("--bbox", help="Custom BBox 'west,south,east,north'.")
     ] = None,
     vector: Annotated[
-        Path | None, typer.Option("--vector", help="Path file SHP/GeoJSON AOI.")
+        Path | None, typer.Option("--vector", help="Path to SHP/GeoJSON AOI file.")
     ] = None,
     start_date: Annotated[
-        str, typer.Option("--start", help="Tanggal mulai YYYY-MM-DD.")
+        str, typer.Option("--start", help="Start date YYYY-MM-DD.")
     ] = "2024-01-01",
     end_date: Annotated[
-        str, typer.Option("--end", help="Tanggal akhir YYYY-MM-DD.")
+        str, typer.Option("--end", help="End date YYYY-MM-DD.")
     ] = "2024-12-31",
     ibi_threshold: Annotated[
-        float, typer.Option("--ibi-min", help="Ambang minimum IBI.")
+        float, typer.Option("--ibi-min", help="Minimum IBI threshold.")
     ] = 0.05,
     map_out: Annotated[
-        Path | None, typer.Option("--map-out", help="Simpan peta gambar (.jpg/.png/.svg).")
+        Path | None, typer.Option("--map-out", help="Save static map image (.jpg/.png/.svg).")
     ] = None,
     project: Annotated[
-        str | None, typer.Option("--project", help="GCP Project ID untuk GEE.")
+        str | None, typer.Option("--project", help="GCP Project ID for Earth Engine.")
     ] = None,
 ) -> None:
-    """Metode 2: Identifikasi & vektorisasi bangunan dengan indeks spektral Sentinel-2 (IBI)."""
+    """Method 2: Identify & vectorize built-up cover with Sentinel-2 spectral indices (IBI)."""
     init_earth_engine(project_id=project)
     aoi = build_aoi_geometry(preset=preset, bbox=_parse_bbox(bbox), vector_path=vector)
 
@@ -219,9 +219,9 @@ def spectral(
         ibi_threshold=ibi_threshold,
     )
 
-    table = Table(title="Ringkasan Vektor Tutupan Bangunan Spektral (IBI + Dynamic World)")
-    table.add_column("Metrik", style="cyan")
-    table.add_column("Nilai", style="green")
+    table = Table(title="Spectral Built-up Vector Summary (IBI + Dynamic World)")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Value", style="green")
     for k, v in res.stats.items():
         table.add_row(k, str(v))
     console.print(table)
@@ -241,38 +241,38 @@ def spectral(
             stats_text=stats_txt,
         )
         saved_map = save_figure(fig, map_out)
-        console.print(f"[green]Peta gambar disimpan ke:[/green] {saved_map}")
+        console.print(f"[green]Map image saved to:[/green] {saved_map}")
 
 
 @app.command()
 def classify(
-    preset: Annotated[str, typer.Option("--preset", help="Nama AOI preset.")] = "bandung_center",
+    preset: Annotated[str, typer.Option("--preset", help="AOI preset name.")] = "bandung_center",
     bbox: Annotated[
-        str | None, typer.Option("--bbox", help="BBox custom 'west,south,east,north'.")
+        str | None, typer.Option("--bbox", help="Custom BBox 'west,south,east,north'.")
     ] = None,
     vector: Annotated[
-        Path | None, typer.Option("--vector", help="Path file SHP/GeoJSON AOI.")
+        Path | None, typer.Option("--vector", help="Path to SHP/GeoJSON AOI file.")
     ] = None,
     start_date: Annotated[
-        str, typer.Option("--start", help="Tanggal mulai YYYY-MM-DD.")
+        str, typer.Option("--start", help="Start date YYYY-MM-DD.")
     ] = "2024-01-01",
     end_date: Annotated[
-        str, typer.Option("--end", help="Tanggal akhir YYYY-MM-DD.")
+        str, typer.Option("--end", help="End date YYYY-MM-DD.")
     ] = "2024-12-31",
     n_trees: Annotated[
-        int, typer.Option("--trees", help="Jumlah pohon Random Forest.")
+        int, typer.Option("--trees", help="Number of Random Forest trees.")
     ] = 100,
     use_s1: Annotated[
-        bool, typer.Option("--use-s1", help="Gabungkan backscatter SAR Sentinel-1.")
+        bool, typer.Option("--use-s1", help="Include Sentinel-1 SAR backscatter bands.")
     ] = False,
     map_out: Annotated[
-        Path | None, typer.Option("--map-out", help="Simpan peta gambar (.jpg/.png/.svg).")
+        Path | None, typer.Option("--map-out", help="Save static map image (.jpg/.png/.svg).")
     ] = None,
     project: Annotated[
-        str | None, typer.Option("--project", help="GCP Project ID untuk GEE.")
+        str | None, typer.Option("--project", help="GCP Project ID for Earth Engine.")
     ] = None,
 ) -> None:
-    """Metode 3: Klasifikasi & vektorisasi bangunan berbasis Random Forest di GEE."""
+    """Method 3: Classify & vectorize building cover using Random Forest in GEE."""
     init_earth_engine(project_id=project)
     aoi = build_aoi_geometry(preset=preset, bbox=_parse_bbox(bbox), vector_path=vector)
 
@@ -284,9 +284,9 @@ def classify(
         use_sentinel1=use_s1,
     )
 
-    table = Table(title="Evaluasi Klasifikasi & Vektor Bangunan Random Forest")
-    table.add_column("Metrik", style="cyan")
-    table.add_column("Nilai", style="green")
+    table = Table(title="Random Forest Classification & Vector Evaluation")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Value", style="green")
     for key in (
         "overall_accuracy",
         "kappa",
@@ -315,32 +315,32 @@ def classify(
             stats_text=stats_txt,
         )
         saved_map = save_figure(fig, map_out)
-        console.print(f"[green]Peta gambar disimpan ke:[/green] {saved_map}")
+        console.print(f"[green]Map image saved to:[/green] {saved_map}")
 
 
 @app.command()
 def consensus(
-    preset: Annotated[str, typer.Option("--preset", help="Nama AOI preset.")] = "bandung_center",
+    preset: Annotated[str, typer.Option("--preset", help="AOI preset name.")] = "bandung_center",
     bbox: Annotated[
-        str | None, typer.Option("--bbox", help="BBox custom 'west,south,east,north'.")
+        str | None, typer.Option("--bbox", help="Custom BBox 'west,south,east,north'.")
     ] = None,
     vector: Annotated[
-        Path | None, typer.Option("--vector", help="Path file SHP/GeoJSON AOI.")
+        Path | None, typer.Option("--vector", help="Path to SHP/GeoJSON AOI file.")
     ] = None,
     start_date: Annotated[
-        str, typer.Option("--start", help="Tanggal mulai YYYY-MM-DD.")
+        str, typer.Option("--start", help="Start date YYYY-MM-DD.")
     ] = "2024-01-01",
     end_date: Annotated[
-        str, typer.Option("--end", help="Tanggal akhir YYYY-MM-DD.")
+        str, typer.Option("--end", help="End date YYYY-MM-DD.")
     ] = "2024-12-31",
     map_out: Annotated[
-        Path | None, typer.Option("--map-out", help="Simpan peta gambar (.jpg/.png/.svg).")
+        Path | None, typer.Option("--map-out", help="Save static map image (.jpg/.png/.svg).")
     ] = None,
     project: Annotated[
-        str | None, typer.Option("--project", help="GCP Project ID untuk GEE.")
+        str | None, typer.Option("--project", help="GCP Project ID for Earth Engine.")
     ] = None,
 ) -> None:
-    """Metode 4: Fusi vektor multi-sensor (Sentinel-1 SAR + Sentinel-2 IBI + Dynamic World)."""
+    """Method 4: Multi-sensor vector fusion (Sentinel-1 SAR + Sentinel-2 IBI + Dynamic World)."""
     init_earth_engine(project_id=project)
     aoi = build_aoi_geometry(preset=preset, bbox=_parse_bbox(bbox), vector_path=vector)
 
@@ -350,9 +350,9 @@ def consensus(
         end_date=end_date,
     )
 
-    table = Table(title="Ringkasan Vektor Multi-Sensor SAR + Optical Consensus")
-    table.add_column("Metrik", style="cyan")
-    table.add_column("Nilai", style="green")
+    table = Table(title="Multi-Sensor SAR + Optical Consensus Vector Summary")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Value", style="green")
     for k, v in res.stats.items():
         table.add_row(k, str(v))
     console.print(table)
@@ -372,7 +372,7 @@ def consensus(
             stats_text=stats_txt,
         )
         saved_map = save_figure(fig, map_out)
-        console.print(f"[green]Peta gambar disimpan ke:[/green] {saved_map}")
+        console.print(f"[green]Map image saved to:[/green] {saved_map}")
 
 
 if __name__ == "__main__":
