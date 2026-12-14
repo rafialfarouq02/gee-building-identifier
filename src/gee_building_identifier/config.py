@@ -85,6 +85,14 @@ AOI_PRESETS: dict[str, AOIPreset] = {
 }
 
 
+def utm_epsg_from_lon_lat(lon: float, lat: float) -> str:
+    """Compute the standard WGS84 UTM EPSG code from longitude and latitude."""
+    zone = int((lon + 180.0) // 6.0) + 1
+    zone = max(1, min(60, zone))
+    prefix = "326" if lat >= 0 else "327"
+    return f"EPSG:{prefix}{zone:02d}"
+
+
 def shapely_to_ee_geometry(
     geom: BaseGeometry,
     source_crs: str = DEFAULT_IO_CRS,
@@ -93,13 +101,15 @@ def shapely_to_ee_geometry(
     """Convert a Shapely geometry to a 2D ``ee.Geometry`` in WGS84.
 
     Strips Z coordinates (``force_2d``) since Earth Engine rejects 3D GeoJSON coordinates,
-    and optionally simplifies high-vertex boundaries in UTM (``EPSG:32748``) before
+    and optionally simplifies high-vertex boundaries in the local UTM zone before
     projecting to ``EPSG:4326``.
     """
     geom_2d = force_2d(geom)
     series = gpd.GeoSeries([geom_2d], crs=source_crs)
     if simplify_meters > 0:
-        series_utm = series.to_crs(BANDUNG_UTM_CRS).simplify(
+        wgs84_centroid = series.to_crs(DEFAULT_IO_CRS).iloc[0].centroid
+        local_utm = utm_epsg_from_lon_lat(wgs84_centroid.x, wgs84_centroid.y)
+        series_utm = series.to_crs(local_utm).simplify(
             tolerance=simplify_meters, preserve_topology=True
         )
         series_wgs84 = series_utm.to_crs(DEFAULT_IO_CRS)

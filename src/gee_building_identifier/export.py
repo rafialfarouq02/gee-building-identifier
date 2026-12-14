@@ -243,6 +243,7 @@ def render_ee_vector_figure(
     fill_hex: str = "00E5FF55",
     stats_text: str | None = None,
     boundaries_gdf: gpd.GeoDataFrame | None = None,
+    label_field: str = "wadmkc",
     highlight_name: str | None = None,
     view_bbox_wgs84: tuple[float, float, float, float] | None = None,
     basemap_cache: tuple[Image.Image, tuple[float, float, float, float]] | None = None,
@@ -291,12 +292,12 @@ def render_ee_vector_figure(
         if highlight_name is None:
             boundaries_3857.boundary.plot(ax=ax, color="#FFFFFF", linewidth=1.8, zorder=5)
             for _, brow in boundaries_3857.iterrows():
-                if "wadmkc" in brow:
+                if label_field in brow and brow[label_field] is not None:
                     c = brow.geometry.centroid
                     ax.text(
                         c.x,
                         c.y,
-                        brow["wadmkc"],
+                        str(brow[label_field]),
                         color="#FFFFFF",
                         fontsize=9.5,
                         fontweight="bold",
@@ -311,9 +312,9 @@ def render_ee_vector_figure(
                         },
                         zorder=8,
                     )
-        else:
-            others = boundaries_3857[boundaries_3857["wadmkc"] != highlight_name]
-            target = boundaries_3857[boundaries_3857["wadmkc"] == highlight_name]
+        elif label_field in boundaries_3857.columns:
+            others = boundaries_3857[boundaries_3857[label_field] != highlight_name]
+            target = boundaries_3857[boundaries_3857[label_field] == highlight_name]
             if not others.empty:
                 others.boundary.plot(
                     ax=ax, color="#94A3B8", linewidth=1.0, linestyle="--", alpha=0.7, zorder=4

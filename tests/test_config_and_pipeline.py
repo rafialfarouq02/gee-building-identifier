@@ -19,6 +19,7 @@ from gee_building_identifier.config import (
     build_aoi_geometry,
     classify_building_size_tier,
     shapely_to_ee_geometry,
+    utm_epsg_from_lon_lat,
 )
 from gee_building_identifier.detector import _vectorize_binary_mask
 from gee_building_identifier.export import save_figure
@@ -209,12 +210,21 @@ def test_cli_help_and_presets() -> None:
     assert "EPSG:32748" in res_presets.stdout
 
 
+def test_utm_epsg_from_lon_lat_global() -> None:
+    """Automatic UTM EPSG selection works across Indonesia and global hemispheres."""
+    assert utm_epsg_from_lon_lat(107.61, -6.91) == "EPSG:32748"  # Bandung
+    assert utm_epsg_from_lon_lat(112.74, -7.25) == "EPSG:32749"  # Surabaya
+    assert utm_epsg_from_lon_lat(139.70, 35.68) == "EPSG:32654"  # Tokyo (North)
+    assert utm_epsg_from_lon_lat(-0.12, 51.50) == "EPSG:32630"   # London (North)
+
+
 def test_notebooks_are_valid_json_without_html_maps() -> None:
-    """Both notebooks must be valid nbformat v4 JSON, free of .html/folium exports, with JPEGs."""
+    """All three notebooks must be valid nbformat v4 JSON without .html/folium exports."""
     nb_dir = Path(__file__).resolve().parent.parent / "notebooks"
     for nb_name in (
         "01_gee_building_identification_quickstart.ipynb",
         "02_bandung_top3_kecamatan_vector_analysis.ipynb",
+        "03_universal_custom_aoi_template.ipynb",
     ):
         nb_path = nb_dir / nb_name
         data = json.loads(nb_path.read_text(encoding="utf-8"))

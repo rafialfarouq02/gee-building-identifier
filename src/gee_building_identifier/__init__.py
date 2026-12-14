@@ -7,6 +7,7 @@ from .config import (
     build_aoi_geometry,
     classify_building_size_tier,
     shapely_to_ee_geometry,
+    utm_epsg_from_lon_lat,
 )
 from .detector import (
     evaluate_mask_against_open_buildings,
@@ -40,4 +41,5 @@ __all__ = [
     "save_figure",
     "shapely_to_ee_geometry",
     "train_rf_building_classifier",
+    "utm_epsg_from_lon_lat",
 ]

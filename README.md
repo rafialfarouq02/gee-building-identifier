@@ -86,6 +86,8 @@ gee-building-identifier/
 
 ## Quickstart (`uv` + Python 3.12)
 
+> **Want to run this on your own city/district/Shapefile?** Follow the **[Universal Step-by-Step Guide](docs/UNIVERSAL_GUIDE.md)** using [`scripts/run_universal_aoi.py`](scripts/run_universal_aoi.py) or [`notebooks/03_universal_custom_aoi_template.ipynb`](notebooks/03_universal_custom_aoi_template.ipynb).
+
 ### 1. Install Dependencies
 ```bash
 git clone https://github.com/rafialfarouq02/gee-building-identifier.git
@@ -123,4 +125,5 @@ uv run jupyter lab notebooks/02_bandung_top3_kecamatan_vector_analysis.ipynb
 ---
 
 ## Documentation
+- [Universal Custom AOI Step-by-Step Guide](docs/UNIVERSAL_GUIDE.md)
 - [GEE Datasets & Open-Source References](docs/REFERENCES.md)
