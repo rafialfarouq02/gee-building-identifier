@@ -78,7 +78,7 @@ gee-building-identifier/
 │   ├── export_vector_maps.py  # Generates all 16 cartographic maps cloud-natively
 │   └── fetch_bandung_data.py  # Optional local SHP/CSV exporter for QGIS
 ├── gallery/                   # Tracked visual gallery of all 16 vector maps & charts
-├── docs/                      # References & PostGIS / 3D WebGIS roadmap
+├── docs/                      # GEE datasets & open-source references
 └── tests/                     # Pytest unit test suite
 ```
 
@@ -124,4 +124,3 @@ uv run jupyter lab notebooks/02_bandung_top3_kecamatan_vector_analysis.ipynb
 
 ## Documentation
 - [GEE Datasets & Open-Source References](docs/REFERENCES.md)
-- [PostGIS, Martin/PMTiles, & 3D WebGIS Roadmap](docs/ROADMAP.md)
